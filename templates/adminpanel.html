@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Phishing Detection</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 30px 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar-custom {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            margin-bottom: 30px;
+            border-radius: 10px;
+        }
+
+        .navbar-custom .navbar-brand {
+            font-weight: 700;
+            font-size: 22px;
+            color: white !important;
+        }
+
+        .page-title {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        .page-title h1 {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .panel-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .panel-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            animation: slideUp 0.6s ease-out;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .panel-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .panel-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 25px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .panel-icon {
+            font-size: 32px;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+
+        .panel-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .panel-body {
+            padding: 30px;
+        }
+
+        .form-group-panel {
+            margin-bottom: 20px;
+        }
+
+        .form-group-panel label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .form-control-panel {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .form-control-panel:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            outline: none;
+        }
+
+        .btn-panel {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 12px 30px;
+            font-size: 15px;
+            font-weight: 600;
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 10px;
+        }
+
+        .btn-panel:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+
+        .result-panel {
+            background: #f0f5ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        
+        .result-panel-full {
+            grid-column: 1 / -1;
+            width: 100%;
+        }
+
+        .result-title {
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .success-message {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            color: #155724;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .feature-display {
+            background: #f9f9f9;
+            border: 1px solid #e0e0e0;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            word-break: break-all;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .feature-collapsible-btn {
+            border: 1px solid #d2dbeb;
+            background: #fff;
+            color: #27496d;
+            font-weight: 700;
+            .feature-note {
+                margin-top: 8px;
+                color: #5a6b7a;
+                font-size: 13px;
+            }
+
+            .feature-table td,
+            .feature-table th {
+                vertical-align: middle;
+            }
+
+            .feature-table {
+                table-layout: fixed;
+                width: 100%;
+            }
+
+            .feature-col-name {
+                width: 34%;
+            }
+
+            .feature-col-value {
+                width: 10%;
+                text-align: center;
+            }
+
+            .feature-col-description {
+                width: 42%;
+                white-space: normal;
+            }
+
+            .feature-col-type {
+                width: 14%;
+                text-align: center;
+            }
+
+            .feature-table thead th {
+                background: #27496d;
+                color: #fff;
+                border-bottom: 0;
+            }
+
+            .feature-table thead th.feature-col-value,
+            .feature-table thead th.feature-col-type,
+            .feature-table tbody td.feature-col-value,
+            .feature-table tbody td.feature-col-type {
+                text-align: center;
+            }
+
+            .feature-table tbody tr:hover {
+        
+        {% if feature_report %}
+            <div class="result-panel result-panel-full">
+                <div class="result-title">
+                    <i class="fas fa-info-circle"></i> Extracted Features for: {{ url }}
+                </div>
+                <p class="feature-note">0 means normal or safe. 1 means suspicious or risky.</p>
+                <div class="feature-section">
+                    <h5><i class="fas fa-table"></i> Feature Values</h5>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-striped align-middle feature-table feature-mini-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Feature</th>
+                                    <th>Value</th>
+                                    <th>Type</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in feature_report %}
+                                    <tr>
+                                        <td>{{ item.title }}</td>
+                                        <td>
+                                            {% if item.value == 0 %}
+                                                <span class="badge text-bg-success feature-badge">0</span>
+                                            {% else %}
+                                                <span class="badge text-bg-danger feature-badge">1</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if item.extended %}
+                                                <span class="badge text-bg-primary feature-type-pill">Extended</span>
+                                            {% else %}
+                                                <span class="badge text-bg-secondary feature-type-pill">Model</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="feature-display">Raw vector: {{ feature_vector }}</div>
+            </div>
+        {% endif %}
+                background: rgba(102, 126, 234, 0.06);
+            }
+
+            .feature-badge {
+                font-size: 12px;
+                padding: 0.4rem 0.6rem;
+                border-radius: 999px;
+            }
+
+            .feature-mini-table td,
+            .feature-mini-table th {
+                white-space: nowrap;
+            }
+
+            .feature-mini-table td.feature-col-description,
+            .feature-mini-table th.feature-col-description,
+            .feature-mini-table td.feature-col-name,
+            .feature-mini-table th.feature-col-name {
+                white-space: normal;
+            }
+
+            .feature-type-pill {
+                font-size: 11px;
+                font-weight: 700;
+                letter-spacing: 0.3px;
+                text-transform: uppercase;
+                padding: 0.35rem 0.55rem;
+                border-radius: 999px;
+            }
+            background: rgba(102, 126, 234, 0.06);
+        }
+
+        .feature-badge {
+            font-size: 12px;
+            padding: 0.4rem 0.6rem;
+            border-radius: 999px;
+        }
+
+        .feature-mini-table td,
+        .feature-mini-table th {
+            white-space: nowrap;
+        }
+
+        .feature-name-col {
+            width: 24%;
+        }
+
+        .feature-value-col {
+            width: 10%;
+            text-align: center;
+        }
+
+        .feature-description-col {
+            width: 48%;
+            white-space: normal;
+        }
+
+        .feature-type-col {
+            width: 18%;
+            text-align: center;
+        }
+
+        .raw-vector-table td,
+        .raw-vector-table th {
+            white-space: normal;
+        }
+
+        .feature-type-pill {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+            padding: 0.35rem 0.55rem;
+            border-radius: 999px;
+        }
+
+        .detection-result {
+            text-align: center;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-weight: 600;
+            font-size: 18px;
+        }
+
+        .detection-safe {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #28a745;
+        }
+
+        .detection-warning {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #dc3545;
+        }
+
+        .info-section {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 12px 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            font-size: 13px;
+            color: #0c5460;
+        }
+
+        .logout-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            box-shadow: 0 5px 15px rgba(220, 53, 69, 0.4);
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(220, 53, 69, 0.5);
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .panel-container {
+                grid-template-columns: 1fr;
+            }
+
+            .logout-btn {
+                bottom: 20px;
+                right: 20px;
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-title">
+        <h1>
+            <i class="fas fa-cogs"></i> Admin Control Panel
+        </h1>
+        <p>Manage Model & Detect Phishing Threats</p>
+    </div>
+
+    <div class="panel-container">
+        <!-- Model Building Panel -->
+        <div class="panel-card">
+            <div class="panel-header">
+                <div class="panel-icon">
+                    <i class="fas fa-cube"></i>
+                </div>
+                <h2 class="panel-title">Build Model</h2>
+            </div>
+            <div class="panel-body">
+                <form action="/adminpanel/" method="post">
+                    {% csrf_token %}
+                    <div class="form-group-panel">
+                        <label for="n_trees">
+                            <i class="fas fa-tree"></i> Number of Decision Trees
+                        </label>
+                        <input 
+                            type="number" 
+                            name="n_trees" 
+                            class="form-control-panel"
+                            placeholder="e.g., 25"
+                            min="1"
+                            max="200"
+                            required
+                        >
+                        <small class="info-section d-block" style="margin-top: 8px; margin-bottom: 0;">
+                            More trees = Better accuracy (but slower)
+                        </small>
+                    </div>
+                    <div class="form-group-panel">
+                        <label for="n_feat">
+                            <i class="fas fa-cube"></i> Number of Features per Tree
+                        </label>
+                        <input 
+                            type="number" 
+                            name="n_feat" 
+                            class="form-control-panel"
+                            placeholder="e.g., 5"
+                            min="1"
+                            max="16"
+                            required
+                        >
+                        <small class="info-section d-block" style="margin-top: 8px; margin-bottom: 0;">
+                            Features per decision tree (1-16)
+                        </small>
+                    </div>
+                    <div class="form-group-panel">
+                        <label for="max_depth">
+                            <i class="fas fa-code-branch"></i> Maximum Tree Depth
+                        </label>
+                        <input 
+                            type="number" 
+                            name="max_depth" 
+                            class="form-control-panel"
+                            placeholder="e.g., 15"
+                            min="1"
+                            max="50"
+                            required
+                        >
+                        <small class="info-section d-block" style="margin-top: 8px; margin-bottom: 0;">
+                            Deeper trees = More complex patterns
+                        </small>
+                    </div>
+                    <button type="submit" class="btn-panel">
+                        <i class="fas fa-play-circle"></i> Create Model
+                    </button>
+                </form>
+                {% if out %}
+                    <div class="success-message">
+                        <i class="fas fa-check-circle"></i> {{ out }}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Feature Extraction Panel -->
+        <div class="panel-card">
+            <div class="panel-header">
+                <div class="panel-icon">
+                    <i class="fas fa-flask"></i>
+                </div>
+                <h2 class="panel-title">Extract Features</h2>
+            </div>
+            <div class="panel-body">
+                <form action="/extractfeat/" method="post">
+                    {% csrf_token %}
+                    <div class="form-group-panel">
+                        <label for="url1">
+                            <i class="fas fa-link"></i> URL to Analyze
+                        </label>
+                        <input 
+                            type="text" 
+                            name="url1" 
+                            class="form-control-panel"
+                            placeholder="e.g., https://www.google.com"
+                            required
+                        >
+                    </div>
+                    <button type="submit" class="btn-panel">
+                        <i class="fas fa-microscope"></i> Extract Features
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- URL Detection Panel -->
+        <div class="panel-card">
+            <div class="panel-header">
+                <div class="panel-icon">
+                    <i class="fas fa-search"></i>
+                </div>
+                <h2 class="panel-title">Detect URL</h2>
+            </div>
+            <div class="panel-body">
+                <form action="/predictURL/" method="post">
+                    {% csrf_token %}
+                    <div class="form-group-panel">
+                        <label for="url1">
+                            <i class="fas fa-link"></i> Enter URL to Check
+                        </label>
+                        <input 
+                            type="text" 
+                            name="url1" 
+                            class="form-control-panel"
+                            placeholder="e.g., https://www.example.com"
+                            required
+                        >
+                    </div>
+                    <button type="submit" class="btn-panel">
+                        <i class="fas fa-check-double"></i> Analyze
+                    </button>
+                </form>
+                {% if output1 %}
+                    {% if "Legitimate" in output1 %}
+                        <div class="detection-result detection-safe">
+                            <i class="fas fa-shield-alt"></i> {{ output1 }}
+                        </div>
+                    {% else %}
+                        <div class="detection-result detection-warning">
+                            <i class="fas fa-exclamation-triangle"></i> {{ output1 }}
+                        </div>
+                    {% endif %}
+                    {% if confidence %}
+                        <div class="info-section">
+                            Detection confidence: {{ confidence }}
+                        </div>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    {% if feature_report %}
+        <div class="result-panel result-panel-full">
+            <div class="result-title">
+                <i class="fas fa-info-circle"></i> Extracted Features for: {{ url }}
+            </div>
+            <p class="feature-note">0 means normal or safe. 1 means suspicious or risky.</p>
+            <div class="feature-section">
+                <h5><i class="fas fa-table"></i> Feature Values</h5>
+                <div class="table-responsive">
+                    <table class="table table-sm table-striped align-middle feature-table feature-mini-table mb-0">
+                        <thead>
+                            <tr>
+                                    <th class="feature-col-name">Feature</th>
+                                    <th class="feature-col-value">Value</th>
+                                    <th class="feature-col-description">Description</th>
+                                    <th class="feature-col-type">Type</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in feature_report %}
+                                <tr>
+                                        <td class="feature-col-name">{{ item.title }}</td>
+                                        <td class="feature-col-value">
+                                        {% if item.value == 0 %}
+                                            <span class="badge text-bg-success feature-badge">0</span>
+                                        {% else %}
+                                            <span class="badge text-bg-danger feature-badge">1</span>
+                                        {% endif %}
+                                    </td>
+                                        <td class="feature-col-description">{{ item.meaning }}</td>
+                                        <td class="feature-col-type">
+                                        {% if item.extended %}
+                                            <span class="badge text-bg-primary feature-type-pill">Extended</span>
+                                        {% else %}
+                                            <span class="badge text-bg-secondary feature-type-pill">Model</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+                <div class="feature-display">Raw vector: {{ feature_vector }}</div>
+        </div>
+    {% endif %}
+
+    <a href="/" class="logout-btn">
+        <i class="fas fa-sign-out-alt"></i> Logout
+    </a>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
